@@ -111,7 +111,7 @@ def run_model(
     print("Loading images...")
     image_folder_path = os.path.join(target_dir, "images")
     image_file_paths = [os.path.join(image_folder_path, path) for path in os.listdir(image_folder_path)]
-    img = load_and_preprocess_images(image_file_paths, preprocessing_mode="square").to(device)
+    img = load_and_preprocess_images(image_file_paths).to(device)
 
     print(f"Loaded {img.shape[1]} images to {img.device} with shape: {img.shape}")
     if img.shape[1] == 0:
