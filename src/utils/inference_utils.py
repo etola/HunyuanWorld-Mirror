@@ -23,6 +23,7 @@ def load_and_preprocess_images(image_file_paths, preprocessing_mode="crop", outp
         preprocessing_mode (str, optional): Image transformation strategy:
                              - "crop" (default): Resize width to 518px, center-crop height if oversized
                              - "pad": Scale largest dimension to 518px, pad smaller dimension to square
+                             - "square": Resize to square 518px, destroys aspect ratio
         output_size (int, optional): Target dimension for model input (default: 518)
 
     Returns:
@@ -42,8 +43,8 @@ def load_and_preprocess_images(image_file_paths, preprocessing_mode="crop", outp
     if len(image_file_paths) == 0:
         raise ValueError("At least 1 image is required")
 
-    if preprocessing_mode not in ["crop", "pad"]:
-        raise ValueError("preprocessing_mode must be either 'crop' or 'pad'")
+    if preprocessing_mode not in ["crop", "pad", "square"]:
+        raise ValueError("preprocessing_mode must be either 'crop', 'pad' or 'square'")
 
     processed_image_list = []
     image_dimension_set = set()
@@ -76,10 +77,13 @@ def load_and_preprocess_images(image_file_paths, preprocessing_mode="crop", outp
             else:
                 scaled_height = model_target_size
                 scaled_width = round(original_width * (scaled_height / original_height) / 14) * 14  # Patch compatibility
-        else:  # preprocessing_mode == "crop"
+        elif preprocessing_mode == "crop":
             # Width normalization with proportional height adjustment
             scaled_width = model_target_size
             scaled_height = round(original_height * (scaled_width / original_width) / 14) * 14
+        else: # preprocessing_mode == "square":
+            scaled_width = model_target_size
+            scaled_height = model_target_size
 
         # High-quality image resizing
         loaded_image = loaded_image.resize((scaled_width, scaled_height), Image.Resampling.BICUBIC)
